@@ -44,6 +44,7 @@ public:
     bool getShow24HourTime();
     float getMaxRtcCorrectionFactor();
     bool getTwoNtpSyncsPerDay();
+    String getIcsFeedUrl();
 
     inline bool isOnUsbPower()
     {

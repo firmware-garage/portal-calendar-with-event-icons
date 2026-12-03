@@ -50,6 +50,7 @@
         showDay,
         showMonth,
         showYear,
+        icsFeedUrl,
     } = $preferences;
 
     const checkNtpServer: InputValidator = async (server: string) => {
@@ -126,6 +127,7 @@
             showDay,
             showMonth,
             showYear,
+            icsFeedUrl,
         })) {
             dispatch("next");
         } else {
@@ -178,6 +180,12 @@
         label="Show Year"
         bind:checked={showYear}
         help="Show the current year on the top right"
+    />
+    <Input
+        label="Calendar feed URL (optional)"
+        bind:value={icsFeedUrl}
+        placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"
+        help="Private Google Calendar iCal feed URL (the 'Secret address in iCal format' from Google Calendar settings). Leave blank to disable event icons. Events with #bike or #birthday in their description light up a bike or cake icon in the bottom-right chamber slots for the 7 days up to and including the event."
     />
     <div class="flex">
         <Button

@@ -41,6 +41,7 @@
 #define KEY_SHOW_24_HOUR_TIME "show24Hr"
 #define KEY_MAX_RTC_CORRECTION_FACTOR "rtcCorrection"
 #define KEY_2_NTP_SYNCS_PER_DAY "twoNtpSyncs"
+#define KEY_ICS_FEED_URL "icsFeedUrl"
 
 ConfigurationClass Config;
 
@@ -315,6 +316,7 @@ void ConfigurationClass::runConfigServer(std::function<void(void)> onSettingsSav
         root[KEY_SHOW_24_HOUR_TIME] = getShow24HourTime();
         root[KEY_2_NTP_SYNCS_PER_DAY] = getTwoNtpSyncsPerDay();
         root[KEY_MAX_RTC_CORRECTION_FACTOR] = getMaxRtcCorrectionFactor();
+        root[KEY_ICS_FEED_URL] = getIcsFeedUrl();
 
         response->setLength();
         request->send(response);
@@ -353,6 +355,7 @@ void ConfigurationClass::runConfigServer(std::function<void(void)> onSettingsSav
         prefs_putJsonBool(body, KEY_SHOW_24_HOUR_TIME);
         prefs_putJsonBool(body, KEY_2_NTP_SYNCS_PER_DAY);
         prefs_putJsonFloat(body, KEY_MAX_RTC_CORRECTION_FACTOR, 0, 1);
+        prefs_putJsonString(body, KEY_ICS_FEED_URL, 0, 512);
 
         onSettingsSaved();
         request->send(HTTP_OK);
@@ -623,6 +626,7 @@ uint8_t ConfigurationClass::getWeatherStartHour() { return _prefs.getUChar(KEY_W
 bool ConfigurationClass::getShow24HourTime() { return _prefs.getBool(KEY_SHOW_24_HOUR_TIME, DEFAULT_USE_24H_TIME); }
 float ConfigurationClass::getMaxRtcCorrectionFactor() { return _prefs.getFloat(KEY_MAX_RTC_CORRECTION_FACTOR, DEFAULT_MAX_RTC_CORRECTION_FACTOR); }
 bool ConfigurationClass::getTwoNtpSyncsPerDay() { return _prefs.getFloat(KEY_2_NTP_SYNCS_PER_DAY, DEFAULT_2_NTP_SYNCS_PER_DAY); }
+String ConfigurationClass::getIcsFeedUrl() { return _prefs.getString(KEY_ICS_FEED_URL, DEFAULT_ICS_FEED_URL); }
 
 template <typename T>T ConfigurationClass::prefs_getEnum(const char* key, T defaultValue)
 {

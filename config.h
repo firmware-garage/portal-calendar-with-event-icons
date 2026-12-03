@@ -46,6 +46,16 @@ enum class WeatherSecondaryInfo : uint8_t
 #define DEFAULT_MAX_RTC_CORRECTION_FACTOR 0.025
 
 /**
+ * Private Google Calendar iCal (.ics) feed URL ("Secret address in iCal
+ * format" from Google Calendar settings). Empty by default: event icons
+ * are disabled and the display behaves exactly as before. Set it through
+ * the web config UI; it is stored on-device like the Wi-Fi password and
+ * the OpenWeatherMap key. The URL itself is the credential, so keep it
+ * private and reset it in Google Calendar to revoke it.
+ */
+#define DEFAULT_ICS_FEED_URL ""
+
+/**
  * How long we'll wait for an NTP sync before giving up.
  * This is PER SERVER, so if there's no internet connection and 3 servers, the total timeout will be 3x this amount.
  */

@@ -49,6 +49,9 @@
 #include "resources/dirty_water_off.h"
 #include "resources/cake_on.h"
 #include "resources/cake_off.h"
+#include "resources/bike_on.h"
+#include "resources/bike_off.h"
+#include "events.h"
 #include "resources/bridge_shield_on.h"
 #include "resources/bridge_shield_off.h"
 #include "resources/cube_button_on.h"
@@ -343,8 +346,35 @@ void DisplayClass::update(const tm *now, const Locale& locale, bool showWeather)
                 drawChamberIcon(IMG_TURRET_HAZARD_ON, i % 5, i / 5);
             }
         } else if (now->tm_mday <= 31) {
+            // Copy the day-of-month set so event icons can override just
+            // the bottom-right slots without touching the normal set.
+            const Image* icons[10];
             for (int i = 0; i < 10; ++i) {
-                drawChamberIcon(*CHAMBER_ICON_SETS[now->tm_mday - 1][i], i % 5, i / 5);
+                icons[i] = CHAMBER_ICON_SETS[now->tm_mday - 1][i];
+            }
+
+            // Event icons (see events.h): half intensity 7-2 days before
+            // an event, full intensity the day before and on the day.
+            // A single event goes in the lower-right slot (index 9). When
+            // both a birthday and a bike ride are in the same window, the
+            // birthday takes index 9 and the bike ride index 8. The leap
+            // day set above is deliberately left alone: event icons never
+            // override it.
+            const int birthdayDays = daysUntilEvent(EventType::BIRTHDAY, now);
+            const int bikeDays = daysUntilEvent(EventType::BIKE, now);
+            const bool birthdayActive = birthdayDays >= 0 && birthdayDays <= 7;
+            const bool bikeActive = bikeDays >= 0 && bikeDays <= 7;
+            if (birthdayActive && bikeActive) {
+                icons[9] = birthdayDays <= 1 ? &IMG_CAKE_ON : &IMG_CAKE_OFF;
+                icons[8] = bikeDays <= 1 ? &IMG_BIKE_ON : &IMG_BIKE_OFF;
+            } else if (birthdayActive) {
+                icons[9] = birthdayDays <= 1 ? &IMG_CAKE_ON : &IMG_CAKE_OFF;
+            } else if (bikeActive) {
+                icons[9] = bikeDays <= 1 ? &IMG_BIKE_ON : &IMG_BIKE_OFF;
+            }
+
+            for (int i = 0; i < 10; ++i) {
+                drawChamberIcon(*icons[i], i % 5, i / 5);
             }
         }
     }
@@ -492,6 +522,7 @@ void DisplayClass::testChamberIcons()
         &IMG_CUBE_BUTTON_OFF,       &IMG_PLAYER_BUTTON_OFF,     &IMG_LIGHT_BRIDGE_OFF,      &IMG_FAITH_PLATE_OFF,       &IMG_LASER_SENSOR_OFF,
         &IMG_LASER_REDIRECTION_ON,  &IMG_BRIDGE_SHIELD_ON,      &IMG_LASER_HAZARD_ON,       nullptr,                    nullptr,
         &IMG_LASER_REDIRECTION_OFF, &IMG_BRIDGE_SHIELD_OFF,     &IMG_LASER_HAZARD_OFF,
+        &IMG_BIKE_ON,               &IMG_BIKE_OFF,
     };
 
     init();

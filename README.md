@@ -10,6 +10,7 @@ An ESP32 based, Portal themed e-ink calendar that can run on AAA batteries for y
 - [More Info](#more-info)
   - [Timekeeping](#timekeeping)
   - [Graphics](#graphics)
+  - [Event Icons](#event-icons)
 - [Changelog](#changelog)
 - [License](#license)
 
@@ -176,7 +177,41 @@ The build_image.py script can take in any image format supported by PIL and will
 
 The build_font.py script will take in TrueType or OpenType fonts and output a bitmap font rendered at the specified size to a C header file, using the same encoding format as build_image. Look at [build_fonts.sh](resources/build_fonts.sh) for usage examples. Unlike for the images, I haven't included the source fonts in this repository because they are the original, proprietary fonts used in the Portal games. If you want to rebuild those fonts, it's up to you to find them online.
 
+## Event Icons
+
+In chamber-icon mode, two custom icons can light up for significant days taken from your Google Calendar:
+
+* **Bike ride** — a cyclist silhouette, new in this fork (`resources/bike_on.gif` / `resources/bike_off.gif`, 64x64 like the other icons, with thick spokes so it stays readable at small size).
+* **Birthday** — the original cake icon already in this repo (`resources/cake_on.gif` / `resources/cake_off.gif`).
+
+There is no hard-coded birthday in the firmware. Event dates come only from the calendar feed described below, and the only date-specific override in the original code is preserved: on leap day (Feb 29) the turret-hazard set is shown and event icons do not override it.
+
+### Lighting logic
+
+The chamber icons are a 2-by-5 grid of 10, and the event icons only ever replace the two bottom-right slots, leaving the rest of the day-of-month set untouched:
+
+* **7 days to 2 days before an event:** the icon appears in the lower-right slot at half intensity (the `_off` version).
+* **The day before the event, and the event day itself:** full intensity (the `_on` version).
+* **The day after the event:** regular operation resumes — the slot goes back to its normal chamber icon.
+* **A single event** (only a birthday or only a bike ride in the window) goes in the lower-right slot (index 9).
+* **Both a birthday and a bike ride in the same 7-day window:** the birthday goes in the lower-right slot (index 9) and the bike ride goes second from the right on the bottom row (index 8).
+
+Event icons only apply in chamber-icon mode. When the weather display is shown, the weather replaces the chamber icons as before and no event icon is drawn.
+
+### Calendar feed setup
+
+1. In Google Calendar, open Settings for the calendar you want to use and copy the **Secret address in iCal format**. That URL is the credential for read-only access to that calendar — keep it private, and reset it in Google Calendar to revoke the calendar's access.
+2. Open the calendar's setup page: plug the calendar into USB power and press the **RESET** button on the back. (Do not use the boot button, labelled "mode" — that toggles the weather display instead, it does not open setup.)
+3. On the **Date & Time** page, paste the URL into **Calendar feed URL (optional)** and save. It is stored on the device in Preferences, like the Wi-Fi password and the OpenWeatherMap key. Leave it blank to turn event icons off entirely.
+4. In Google Calendar, add `#bike` or `#birthday` to the **description** of an event (not the title). The firmware scans event descriptions for those two hashtags, case-insensitively — `#ride` does not trigger anything. The nearest upcoming event of each type is what lights up, so recurring events work as long as they appear in the feed (Google's iCal feed expands recurring events into individual entries).
+
+No Google account sign-in or OAuth is involved in the firmware: the calendar just fetches the private `.ics` feed over HTTPS when it wakes up for its scheduled syncs (alongside the NTP/timezone/weather syncs, before the daily display refresh). The nearest upcoming event date of each type is kept in RTC memory, so the icon state is worked out from the current date on each refresh. If a feed fetch fails, the previously stored event dates are kept and the sync is retried on the next wakeup. The feed URL is fetched over HTTPS, but the server certificate is not pinned or verified on the device, so treat the feed URL as a secret and do not reuse it elsewhere.
+
 # Changelog
+
+### 12/03/2026
+
+* Add event icons: a bike icon and the original cake icon for birthdays, lit up for the 7 days up to and including an event, driven by hashtags (#bike / #birthday) in Google Calendar event descriptions via a private iCal feed URL.
 
 ### 10/29/2025
 

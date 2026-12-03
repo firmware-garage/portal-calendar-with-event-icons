@@ -35,6 +35,7 @@ export interface Preferences {
     weatherUnits: WeatherUnits;
     weatherStartHr: number;
     show24Hr: boolean;
+    icsFeedUrl: string;
 }
 
 export interface WifiScanResponse {

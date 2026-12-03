@@ -7,10 +7,12 @@
 #include "Display.h"
 #include "driver/rtc_io.h"
 #include "weather.h"
+#include "events.h"
 
 const uint8_t ACTION_NTP_SYNC = 0b001;
 const uint8_t ACTION_TZ_SYNC = 0b010;
 const uint8_t ACTION_WEATHER_SYNC = 0b100;
+const uint8_t ACTION_EVENT_SYNC = 0b1000;
 
 /**
  * A bitmask of the actions above. Controls what is scheduled to be performed on scheduledWakeup.
@@ -170,6 +172,7 @@ void onSettingsSaved()
     displayedYDay = 0;
     displayedWeatherTime = 0;
     lastWeatherSync = 0;
+    lastEventSync = 0;
 }
 
 void showWelcomeScreen()
@@ -243,6 +246,25 @@ void runScheduledActions()
         } else {
             // Weather not enabled, do nothing and clear the action
             scheduledActions &= ~ACTION_WEATHER_SYNC;
+        }
+    }
+
+    // Sync calendar events (#bike / #birthday icons). Runs after the
+    // NTP/timezone syncs above so the local date is correct. A failed
+    // sync is not fatal: the previously stored event dates are kept and
+    // the sync is retried on the next wakeup.
+    if ((scheduledActions & ACTION_EVENT_SYNC) || !lastEventSync) {
+        if (Config.getIcsFeedUrl().isEmpty()) {
+            // Event icons disabled, do nothing and clear the action
+            scheduledActions &= ~ACTION_EVENT_SYNC;
+        } else if (Config.connectToSavedWifi()) {
+            time_t t;
+            time(&t);
+            tm now;
+            localtime_r(&t, &now);
+            if (refreshCalendarEvents(&now)) {
+                scheduledActions &= ~ACTION_EVENT_SYNC;
+            }
         }
     }
 }
@@ -393,7 +415,7 @@ void setup()
     }
 
     // Sleep until first NTP sync
-    scheduledActions = ACTION_NTP_SYNC | ACTION_TZ_SYNC | ACTION_WEATHER_SYNC;
+    scheduledActions = ACTION_NTP_SYNC | ACTION_TZ_SYNC | ACTION_WEATHER_SYNC | ACTION_EVENT_SYNC;
     log_i("Sleeping for 1st sync");
     deepSleep(secondsToMidnight - SECONDS_BEFORE_MIDNIGHT_TO_SYNC_1);
 }
