@@ -150,13 +150,14 @@ bool refreshCalendarEvents(const tm* now)
     http.setConnectTimeout(10000);
     http.setTimeout(15000);
     int status;
+    WiFiClientSecure secureClient;
     if (feedUrl.startsWith("https://")) {
         // Google's private iCal URLs are HTTPS. The certificate is not
         // pinned/verified here (setInsecure): the device has no CA store
         // configured, and the feed URL itself is a long secret token, so
         // the URL is the credential. See the README note added with this
         // feature before relying on this for anything sensitive.
-        WiFiClientSecure secureClient;
+
         secureClient.setInsecure();
         http.begin(secureClient, feedUrl);
         status = http.GET();
