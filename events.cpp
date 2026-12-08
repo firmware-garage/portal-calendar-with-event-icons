@@ -184,12 +184,13 @@ bool refreshCalendarEvents(const tm* now)
     unsigned long lastDataAt = millis();
     IcsEvent event;
     bool inEvent = false;
+    bool feedComplete = false; // Set only when END:VCALENDAR is seen
     String pendingLine;
     while ((contentLength < 0 && (http.connected() || stream->available()))
         || (contentLength >= 0 && bytesRead < contentLength)) {
         if (!stream->available()) {
             if (millis() - lastDataAt > 20000) {
-                log_w("Calendar feed stalled, using what was parsed so far");
+                log_w("Calendar feed stalled, keeping previously stored events");
                 break;
             }
             yield();
@@ -229,9 +230,20 @@ bool refreshCalendarEvents(const tm* now)
             inEvent = true;
             event = IcsEvent();
         } else if (line == "END:VCALENDAR") {
+            feedComplete = true;
             break;
         }
     }
+    http.end();
+
+    // A stalled or truncated feed must not overwrite the stored event
+    // dates: partial results could blank the icons until the next sync.
+    // Keep the old dates and report failure so the sync is retried.
+    if (!feedComplete) {
+        log_e("Calendar feed incomplete, keeping previously stored events");
+        return false;
+    }
+
     // Last line in the feed, if it was part of an event.
     if (inEvent && pendingLine.length() > 0 && handleIcsLine(pendingLine, event)) {
         if (!event.cancelled && event.ordinal >= today) {
@@ -243,7 +255,6 @@ bool refreshCalendarEvents(const tm* now)
             }
         }
     }
-    http.end();
 
     nextBikeEventOrdinal = nearestBike;
     nextBirthdayEventOrdinal = nearestBirthday;
