@@ -207,9 +207,18 @@ Event icons only apply in chamber-icon mode. When the weather display is shown, 
 
 No Google account sign-in or OAuth is involved in the firmware: the calendar just fetches the private `.ics` feed over HTTPS when it wakes up for its scheduled syncs (alongside the NTP/timezone/weather syncs, before the daily display refresh). The nearest upcoming event date of each type is kept in RTC memory, so the icon state is worked out from the current date on each refresh. If a feed fetch fails, the previously stored event dates are kept and the sync is retried on the next wakeup. The feed URL is fetched over HTTPS, but the server certificate is not pinned or verified on the device, so treat the feed URL as a secret and do not reuse it elsewhere.
 
+A feed that stalls or ends without `END:VCALENDAR` is treated as a failed sync: the stored event dates are left untouched and the sync is retried, so a partial feed can never blank the icons.
+
+### Installed version
+
+**The version in this repo is not necessarily the version installed on the wall calendar.** The unit was re-flashed and hung back up on Dec 7, 2026 with fresh batteries, and it may not come down for servicing for over a year. Before servicing it, check what is installed against what is here, and re-flash from this repo so the unit picks up everything since — including the partial-feed guard above. A paper note stuck across the batteries says the same thing.
+
 # Changelog
 
-### 12/03/2026
+### 12/07/2026
+
+* Lighter dim bike icon: the dim bike's fill went from grey 85 to grey 170 (matching the dim cake), with the square frame kept at grey 85 like the other dim icons, so dim and full are clearly distinct on e-paper.
+* Guard the calendar feed sync against stalled or truncated feeds: a feed that stalls or ends without `END:VCALENDAR` no longer overwrites the stored event dates; the old dates are kept and the sync is retried.
 
 * Add event icons: a bike icon and the original cake icon for birthdays, lit up for the 7 days up to and including an event, driven by hashtags (#bike / #birthday) in Google Calendar event descriptions via a private iCal feed URL.
 
