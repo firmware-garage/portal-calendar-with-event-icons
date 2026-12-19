@@ -26,6 +26,8 @@ python build_image.py cake_on.gif
 python build_image.py cake_off.gif
 python build_image.py bike_on.gif
 python build_image.py bike_off.gif
+python build_image.py birthday_on.gif
+python build_image.py birthday_off.gif
 python build_image.py bridge_shield_on.gif
 python build_image.py bridge_shield_off.gif
 python build_image.py cube_button_on.gif

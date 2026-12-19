@@ -182,19 +182,19 @@ The build_font.py script will take in TrueType or OpenType fonts and output a bi
 In chamber-icon mode, two custom icons can light up for significant days taken from your Google Calendar:
 
 * **Bike ride** — a cyclist silhouette, new in this fork (`resources/bike_on.gif` / `resources/bike_off.gif`, 64x64 like the other icons, with thick spokes so it stays readable at small size).
-* **Birthday** — the original cake icon already in this repo (`resources/cake_on.gif` / `resources/cake_off.gif`).
+* **Birthday** — a left-facing cake slice with a single candle and a curved crust back, new in this fork (`resources/birthday_on.gif` / `resources/birthday_off.gif`). It mirrors the original Portal cake slice, which keeps its own slot (see below); candle-versus-cherry and the opposite handedness keep the two apart when they sit side by side.
 
 There is no hard-coded birthday in the firmware. Event dates come only from the calendar feed described below, and the only date-specific override in the original code is preserved: on leap day (Feb 29) the turret-hazard set is shown and event icons do not override it.
 
 ### Lighting logic
 
-The chamber icons are a 2-by-5 grid of 10, and the event icons only ever replace the two bottom-right slots, leaving the rest of the day-of-month set untouched:
+The chamber icons are a 2-by-5 grid of 10, and the event icons only ever replace two bottom-row slots, leaving the rest of the day-of-month set untouched. The far-right bottom slot (index 9) is never overridden, so the original cake icon there keeps its own timing:
 
-* **7 days to 2 days before an event:** the icon appears in the lower-right slot at half intensity (the `_off` version).
+* **7 days to 2 days before an event:** the icon appears at half intensity (the `_off` version).
 * **The day before the event, and the event day itself:** full intensity (the `_on` version).
 * **The day after the event:** regular operation resumes — the slot goes back to its normal chamber icon.
-* **A single event** (only a birthday or only a bike ride in the window) goes in the lower-right slot (index 9).
-* **Both a birthday and a bike ride in the same 7-day window:** the birthday goes in the lower-right slot (index 9) and the bike ride goes second from the right on the bottom row (index 8).
+* **A single event** (only a birthday or only a bike ride in the window) goes second from the right on the bottom row (index 8).
+* **Both a birthday and a bike ride in the same 7-day window:** the birthday goes second from the right (index 8) and the bike ride third from the right (index 7). Those are the two least-lit remaining bottom-row slots, so the day-of-month set loses the least.
 
 Event icons only apply in chamber-icon mode. When the weather display is shown, the weather replaces the chamber icons as before and no event icon is drawn.
 
@@ -214,6 +214,12 @@ A feed that stalls or ends without `END:VCALENDAR` is treated as a failed sync: 
 **The version in this repo is not necessarily the version installed on the wall calendar.** The unit was re-flashed and hung back up on Dec 7, 2026 with fresh batteries, and it may not come down for servicing for over a year. Before servicing it, check what is installed against what is here, and re-flash from this repo so the unit picks up everything since — including the partial-feed guard above. A paper note stuck across the batteries says the same thing.
 
 # Changelog
+
+### 12/18/2026
+
+* New birthday icon: a left-facing cake slice with a single candle and curved crust back (`birthday_on` / `birthday_off`), replacing the original cake icon for `#birthday` events.
+* Event icons moved off the far-right bottom slot: a single event now goes second from the right (index 8), and with both events in the window the bike ride goes third from the right (index 7). The original cake icon at index 9 is never overridden and keeps its own timing.
+* Confirmed there is no hard-coded all-cake date routine in this codebase: no birthday dates are baked in, and the only date-specific override is leap day (Feb 29 turret hazards), which is unchanged.
 
 ### 12/07/2026
 
